@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}ContaCMI OAuth Proxy{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-8">
+    <div class="card bg-body-tertiary border-secondary-subtle shadow-sm">
+      <div class="card-body p-4">
+        <h1 class="h3 mb-3">
+          <i class="bi bi-shield-lock-fill text-info me-2"></i>
+          ContaCMI OAuth Proxy
+        </h1>
+        <p class="text-secondary mb-3">
+          Acest serviciu mediaza fluxul OAuth2 Authorization Code intre portalul
+          ANAF si aplicatia desktop <strong>ContaCMI</strong>. Nu stocheaza
+          tokenuri si nu vede niciodata <code>client_secret</code>-ul ANAF.
+        </p>
+        <p class="text-secondary mb-4">
+          Versiune <span class="badge text-bg-secondary">{{ version }}</span>
+        </p>
+        <div class="d-flex flex-wrap gap-2">
+          <a href="https://logincert.anaf.ro/"
+             class="btn btn-outline-info btn-sm"
+             target="_blank" rel="noopener">
+            <i class="bi bi-box-arrow-up-right me-1"></i>
+            ANAF Developer Portal
+          </a>
+          <a href="{{ url_for('healthz') }}"
+             class="btn btn-outline-secondary btn-sm">
+            <i class="bi bi-heart-pulse me-1"></i>
+            Healthcheck
+          </a>
+          <a href="{{ url_for('admin_dashboard') }}"
+             class="btn btn-outline-secondary btn-sm">
+            <i class="bi bi-gear me-1"></i>
+            Admin
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

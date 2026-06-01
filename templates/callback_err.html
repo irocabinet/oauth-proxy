@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Eroare autorizare ANAF &middot; ContaCMI{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-7 text-center">
+    <div class="card bg-body-tertiary border-danger-subtle shadow-sm">
+      <div class="card-body p-5">
+        <i class="bi bi-x-circle-fill text-danger display-1"></i>
+        <h1 class="h3 mt-3">Eroare la autorizarea ANAF</h1>
+        <p class="text-secondary mt-3 mb-1">
+          <strong>Cod eroare:</strong>
+          <code>{{ error|default('necunoscut', true) }}</code>
+        </p>
+        {% if description %}
+        <p class="text-secondary mb-3">{{ description }}</p>
+        {% endif %}
+        <p class="text-secondary mb-4">
+          Te rugam sa revii in aplicatia <strong>ContaCMI</strong> si sa
+          reincerci procesul de autorizare. Daca eroarea persista, verifica in
+          portalul ANAF Developer ca URL-ul de callback este configurat
+          corect.
+        </p>
+        <a href="#" class="btn btn-outline-secondary btn-sm"
+           onclick="try{window.close();}catch(e){} return false;">
+          <i class="bi bi-x-lg me-1"></i>
+          Inchide
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

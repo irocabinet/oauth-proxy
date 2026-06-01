@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Autorizare ANAF reusita &middot; ContaCMI{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-7 text-center">
+    <div class="card bg-body-tertiary border-success-subtle shadow-sm">
+      <div class="card-body p-5">
+        <i class="bi bi-check-circle-fill text-success display-1"></i>
+        <h1 class="h3 mt-3">Autorizare ANAF reusita</h1>
+        <p class="text-secondary mt-3 mb-0">
+          Poti inchide aceasta fereastra si te poti intoarce la aplicatia
+          <strong>ContaCMI</strong>. Aplicatia va prelua automat codul in
+          urmatoarele secunde.
+        </p>
+        <p class="small text-secondary mt-4 mb-0">
+          Aceasta fila se va inchide automat in <span id="cd">5</span> secunde.
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+  (function () {
+    var remaining = 5;
+    var el = document.getElementById('cd');
+    var t = setInterval(function () {
+      remaining -= 1;
+      if (el) { el.textContent = String(remaining); }
+      if (remaining <= 0) {
+        clearInterval(t);
+        try { window.close(); } catch (e) { /* ignore */ }
+      }
+    }, 1000);
+  })();
+</script>
+{% endblock %}

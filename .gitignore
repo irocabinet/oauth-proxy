@@ -1,0 +1,16 @@
+*.db
+*.sqlite
+*.sqlite3
+.env
+.env.*
+!.env.example
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+instance/
+.venv/
+venv/
+.pytest_cache/
+.coverage
+htmlcov/

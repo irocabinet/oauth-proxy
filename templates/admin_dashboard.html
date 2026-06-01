@@ -1,0 +1,175 @@
+{% extends "base.html" %}
+{% block title %}Admin &middot; ContaCMI OAuth Proxy{% endblock %}
+{% block subtitle %}admin dashboard{% endblock %}
+{% block content %}
+
+<h1 class="h4 mb-3">
+  <i class="bi bi-speedometer2 me-2 text-info"></i>
+  Admin dashboard
+</h1>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-3 col-sm-6">
+    <div class="card bg-body-tertiary border-secondary-subtle">
+      <div class="card-body">
+        <div class="text-secondary small text-uppercase">Ultimele 24h</div>
+        <div class="d-flex justify-content-between mt-2">
+          <span class="text-success">primite</span>
+          <strong>{{ counters_24h.get('received', 0) }}</strong>
+        </div>
+        <div class="d-flex justify-content-between">
+          <span class="text-info">consumate</span>
+          <strong>{{ counters_24h.get('consumed', 0) }}</strong>
+        </div>
+        <div class="d-flex justify-content-between">
+          <span class="text-warning">expirate</span>
+          <strong>{{ counters_24h.get('expired', 0) }}</strong>
+        </div>
+        <div class="d-flex justify-content-between">
+          <span class="text-danger">erori</span>
+          <strong>
+            {{ counters_24h.get('error', 0)
+               + counters_24h.get('invalid_state', 0) }}
+          </strong>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-3 col-sm-6">
+    <div class="card bg-body-tertiary border-secondary-subtle">
+      <div class="card-body">
+        <div class="text-secondary small text-uppercase">Luna curenta</div>
+        <div class="d-flex justify-content-between mt-2">
+          <span class="text-success">primite</span>
+          <strong>{{ counters_month.get('received', 0) }}</strong>
+        </div>
+        <div class="d-flex justify-content-between">
+          <span class="text-info">consumate</span>
+          <strong>{{ counters_month.get('consumed', 0) }}</strong>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-3 col-sm-6">
+    <div class="card bg-body-tertiary border-secondary-subtle">
+      <div class="card-body">
+        <div class="text-secondary small text-uppercase">Total log</div>
+        <div class="display-6">{{ totals.requests_log }}</div>
+        <div class="small text-secondary">randuri in <code>requests_log</code></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-3 col-sm-6">
+    <div class="card bg-body-tertiary border-secondary-subtle">
+      <div class="card-body">
+        <div class="text-secondary small text-uppercase">Coduri stocate</div>
+        <div class="display-6">{{ totals.auth_codes }}</div>
+        <div class="small text-secondary">randuri in <code>auth_codes</code></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card bg-body-tertiary border-secondary-subtle mb-4">
+  <div class="card-body d-flex flex-wrap gap-2">
+    <form method="post" action="{{ url_for('admin_cleanup') }}" class="d-inline">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <input type="hidden" name="action" value="expired">
+      <button type="submit" class="btn btn-outline-warning btn-sm">
+        <i class="bi bi-broom me-1"></i> Sterge codurile expirate
+      </button>
+    </form>
+    <form method="post" action="{{ url_for('admin_cleanup') }}" class="d-inline"
+          onsubmit="return confirm('Sterg TOATE codurile si TOT istoricul. Confirmi?');">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <input type="hidden" name="action" value="purge_all">
+      <button type="submit" class="btn btn-outline-danger btn-sm">
+        <i class="bi bi-trash3 me-1"></i> Sterge tot istoricul
+      </button>
+    </form>
+    <span class="text-secondary small ms-auto align-self-center">
+      TTL coduri: {{ ttl }}s
+    </span>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-7">
+    <div class="card bg-body-tertiary border-secondary-subtle h-100">
+      <div class="card-header">Ultimele 50 callback-uri</div>
+      <div class="table-responsive">
+        <table class="table table-sm table-striped mb-0 align-middle">
+          <thead>
+            <tr>
+              <th>Timp (Europe/Bucharest)</th>
+              <th>State</th>
+              <th>IP</th>
+              <th>Status</th>
+              <th>Mesaj</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for r in recent %}
+              <tr>
+                <td class="font-monospace small">{{ r.ts_local }}</td>
+                <td class="font-monospace small">{{ r.state_short }}</td>
+                <td class="font-monospace small">{{ r.ip }}</td>
+                <td>
+                  {% if r.status == 'received' %}
+                    <span class="badge text-bg-success">{{ r.status }}</span>
+                  {% elif r.status == 'consumed' %}
+                    <span class="badge text-bg-info">{{ r.status }}</span>
+                  {% elif r.status == 'expired' %}
+                    <span class="badge text-bg-warning">{{ r.status }}</span>
+                  {% else %}
+                    <span class="badge text-bg-danger">{{ r.status }}</span>
+                  {% endif %}
+                </td>
+                <td class="small text-secondary">{{ r.message }}</td>
+              </tr>
+            {% else %}
+              <tr><td colspan="5" class="text-secondary small text-center py-3">
+                Niciun callback inregistrat inca.
+              </td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    <div class="card bg-body-tertiary border-secondary-subtle h-100">
+      <div class="card-header">Coduri active (necunsumate, ne-expirate)</div>
+      <div class="table-responsive">
+        <table class="table table-sm table-striped mb-0 align-middle">
+          <thead>
+            <tr>
+              <th>Timp (Europe/Bucharest)</th>
+              <th>State</th>
+              <th>Expira in</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for r in active %}
+              <tr>
+                <td class="font-monospace small">{{ r.ts_local }}</td>
+                <td class="font-monospace small">{{ r.state_short }}</td>
+                <td class="font-monospace small">{{ r.seconds_remaining }}s</td>
+              </tr>
+            {% else %}
+              <tr><td colspan="3" class="text-secondary small text-center py-3">
+                Nu exista coduri active.
+              </td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
